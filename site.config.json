@@ -1,0 +1,25 @@
+{
+  "name": "Loftwatt",
+  "url": "",
+  "editorialEmail": "",
+  "sisterSite": {
+    "name": "TenantClaim",
+    "url": "https://tenantclaim.org"
+  },
+  "adsEnabled": false,
+  "adPartner": "",
+  "adHead": "",
+  "adCode": {
+    "after-first-section": "",
+    "mid-article": "",
+    "end-of-article": "",
+    "sidebar": ""
+  },
+  "adsenseClient": "",
+  "adSlots": {
+    "after-first-section": "",
+    "mid-article": "",
+    "end-of-article": "",
+    "sidebar": ""
+  }
+}
