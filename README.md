@@ -42,6 +42,10 @@ Copy a file in `src/guides/`, change the text and run `npm run build`. The build
 
 `tagManagerId` in `site.config.json` adds the container to every page. Blank removes it, along with its section in the privacy policy. Analytics and advertising storage is off by default for visitors in the EEA, UK and Switzerland. It stays off until a consent message updates it, so turn on your ad network's consent message before ads go live.
 
+## Telling Bing about changes
+
+`npm run indexnow` sends every address in the live sitemap to IndexNow, which passes them to Bing and other search engines that take part. Run it after a deployment that adds or changes guides, not after every small edit. To send only some pages, name them: `npm run indexnow -- bills.html contact.html`.
+
 ## Turning ads on
 
 Every guide has four ad containers: after the first section, halfway down, at the end, and in the sidebar on large screens. Until ads are on, they are empty and hidden and contain no ad code. **Never paste ad code into a hidden container.** Google advises against it and RevBid bans it. The settings below add the code and show the container together.

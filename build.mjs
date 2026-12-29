@@ -228,6 +228,8 @@ page({ file: '404.html', title: 'Page not found', desc: 'This page does not exis
 const built = fs.readdirSync(path.join(root, 'dist')).filter(f => f.endsWith('.html') && f !== '404.html');
 fs.writeFileSync(path.join(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
 if (base) fs.writeFileSync(path.join(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${built.map(f => `<url><loc>${esc(base)}/${f === 'index.html' ? '' : f}</loc><lastmod>${articles.some(a => `${a.slug}.html` === f) ? DATE : SITE_DATE}</lastmod></url>`).join('')}</urlset>`);
+// IndexNow checks this file before it accepts addresses from indexnow.mjs.
+if (cfg.indexNowKey) fs.writeFileSync(path.join(root, `dist/${cfg.indexNowKey}.txt`), cfg.indexNowKey);
 // ads.txt: the AdSense line, plus src/ads.txt if another network gave you lines to add.
 const partnerAds = path.join(root, 'src/ads.txt');
 const adsTxt = [cfg.adsenseClient && `google.com, ${cfg.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0`, fs.existsSync(partnerAds) && fs.readFileSync(partnerAds, 'utf8').trim()].filter(Boolean);

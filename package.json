@@ -1,1 +1,11 @@
-{ "name": "loftwatt", "private": true, "type": "module", "scripts": { "build": "node build.mjs", "slots": "node build.mjs --show-slots", "launch": "node build.mjs --launch" } }
+{
+  "name": "loftwatt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "slots": "node build.mjs --show-slots",
+    "launch": "node build.mjs --launch",
+    "indexnow": "node indexnow.mjs"
+  }
+}
