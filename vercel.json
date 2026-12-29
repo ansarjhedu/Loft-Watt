@@ -7,25 +7,25 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "loftwatt.com"
         }
       ],
-      "destination": "https://www.loftwatt.com/:path*",
+      "destination": "https://www.loftwatt.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "loft-watt.vercel.app"
         }
       ],
-      "destination": "https://www.loftwatt.com/:path*",
+      "destination": "https://www.loftwatt.com/$1",
       "permanent": true
     },
     {
