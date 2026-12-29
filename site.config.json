@@ -1,7 +1,10 @@
 {
   "name": "Loftwatt",
-  "url": "",
-  "editorialEmail": "",
+  "url": "https://www.loftwatt.com",
+  "editorialEmail": "editorial@loftwatt.com",
+  "supportEmail": "support@loftwatt.com",
+  "privacyEmail": "privacy@loftwatt.com",
+  "tagManagerId": "GTM-K4BQT68S",
   "sisterSite": {
     "name": "TenantClaim",
     "url": "https://tenantclaim.org"

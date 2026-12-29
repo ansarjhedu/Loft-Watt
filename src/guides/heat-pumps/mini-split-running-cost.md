@@ -1,6 +1,6 @@
 ---
 title: How much electricity does a mini split use per hour, day and month?
-description: A 9,000 BTU mini split typically draws somewhere between 250 and 900 watts. See what that costs, why the label is misleading and how to work out your own figure.
+description: A 9,000 BTU mini split typically draws somewhere between 250 and 900 watts. See what that costs, why the label misleads and how to work out your own figure.
 sources: esmini, doeHp, cee, eia, compare
 related: window-ac-cost, heat-pump-vs-space-heater-cost, average-electric-bill-1-bedroom
 answer: A 9,000 BTU mini split heating at full output uses roughly **880 watts**, about **{run 879 1} an hour**. It rarely runs flat out, so many hours cost half that or less.

@@ -1,6 +1,6 @@
 ---
 title: Heat pump vs gas furnace: which has the lower monthly cost?
-description: At average US prices, gas heat is often a little cheaper per unit than a heat pump. See the break-even point and how to check it with the two prices on your bills.
+description: At average US prices, gas heat is often a little cheaper per unit than a heat pump. See the break-even point and how to check it with the prices on your bills.
 sources: gaswinter, gasstate, doeHp, calmta, eia
 related: mini-split-running-cost, best-thermostat-temperature-winter, how-to-read-electric-bill
 answer: At current average US prices, an efficient gas furnace is **usually slightly cheaper per unit of heat**. A heat pump wins where electricity is cheap or gas is dear, and it easily beats electric furnaces and baseboards.

@@ -1,6 +1,6 @@
 ---
 title: Can you install a smart thermostat in a rental?
-description: Often yes, with permission and a compatible system. Check the voltage and the C-wire first, keep the old one and see when a smart thermostat won't save you anything.
+description: Often yes, with permission and a compatible system. Check the voltage and the C-wire first, keep the old one and see when a smart one won't save anything.
 sources: thermo, esthermo, doeRes, cee
 related: best-thermostat-temperature-winter, heat-pump-thermostat-setting-winter, baseboard-heater-cost
 answer: Usually, **if your landlord agrees and your system runs on 24 volts**. Keep the old thermostat to put back when you leave. It won't work on most electric baseboards, and won't help if the building controls the heat.

@@ -10,7 +10,7 @@ Upload everything inside `dist/` to any static host, such as Cloudflare Pages, N
 
 ## Vercel
 
-`vercel.json` holds all the settings: import the repository in Vercel and press Deploy. Every push to `main` then updates the site. While `url` is blank, the build uses the project's production domain from Vercel, so the canonical addresses and `sitemap.xml` work without editing anything. This needs "Enable access to System Environment Variables" to be ticked in the project's Environment Variables settings. After you add or change a domain, redeploy once. Still set `editorialEmail` before you apply for ads.
+`vercel.json` holds all the settings. Every push to `main` updates the site. It also sends `loftwatt.com` and `loft-watt.vercel.app` to `https://www.loftwatt.com`, so search engines see one address. In the Vercel project, keep `www.loftwatt.com` as the main domain. If you ever make the version without www the main one, change `url` in `site.config.json` and the redirects in `vercel.json` first, or the two will loop.
 
 ## Where things are
 
@@ -33,10 +33,14 @@ Copy a file in `src/guides/`, change the text and run `npm run build`. The build
 
 ## Going live
 
-1. Set `url` (for example `https://example.com`) and `editorialEmail` in `site.config.json`. The email appears on the Contact page and in the corrections section of the editorial policy.
-2. Run `npm run launch`. It stops if either is missing. It also creates `sitemap.xml` and the canonical addresses.
+1. Check `url` and the three email addresses in `site.config.json`. The editorial one appears in the corrections section and on the Contact page, the support one on the Contact page, and the privacy one in the privacy policy.
+2. Run `npm run launch`. It stops if any are missing. It also creates `sitemap.xml` and the canonical addresses.
 3. Upload everything in `dist/`, then add the site to Google Search Console and submit `sitemap.xml`.
 4. To hold a guide back, move its file out of `src/guides/` and rebuild. The build names any link that still points to it.
+
+## Google Tag Manager
+
+`tagManagerId` in `site.config.json` adds the container to every page. Blank removes it, along with its section in the privacy policy. Analytics and advertising storage is off by default for visitors in the EEA, UK and Switzerland. It stays off until a consent message updates it, so turn on your ad network's consent message before ads go live.
 
 ## Turning ads on
 

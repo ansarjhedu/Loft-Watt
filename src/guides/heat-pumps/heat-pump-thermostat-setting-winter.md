@@ -1,6 +1,6 @@
 ---
 title: What temperature should you set a heat pump to in winter?
-description: Pick one comfortable temperature, often around 68°F, and leave it. See why turning a heat pump down at night can cost more and how to find your own best setting.
+description: Pick one comfortable temperature, often around 68°F, and leave it. See why turning it down at night can cost more and how to find your best setting.
 sources: thermo, cee, esmini, esguide, doeheat
 related: auxiliary-heat-emergency-heat, best-thermostat-temperature-winter, mini-split-running-cost
 answer: Pick **one comfortable temperature, often around 68°F**, and leave it there day and night. Big swings make a heat pump work at its least efficient, and can switch on expensive backup heat.

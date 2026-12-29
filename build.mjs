@@ -17,11 +17,12 @@ const cfg = JSON.parse(fs.readFileSync(path.join(root, 'site.config.json'), 'utf
 // On Vercel, use the project's own domain unless `url` is set.
 if (!cfg.url && process.env.VERCEL_PROJECT_PRODUCTION_URL) cfg.url = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
 const showSlots = process.argv.includes('--show-slots');
-const DATE = '2026-12-27', DATE_WORDS = 'December 27, 2026';
+const DATE = '2026-12-27', DATE_WORDS = 'December 27, 2026'; // guides
+const SITE_DATE = '2026-12-29', SITE_DATE_WORDS = 'December 29, 2026'; // policy and index pages
 const base = cfg.url.replace(/\/$/, '');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const missing = ['url', 'editorialEmail'].filter(k => !cfg[k]);
+const missing = ['url', 'editorialEmail', 'supportEmail', 'privacyEmail'].filter(k => !cfg[k]);
 // Another ad network (adPartner, adCode) is used when adPartner is set. Otherwise it is AdSense.
 if (cfg.adsEnabled && cfg.adPartner) {
   for (const [k, v] of Object.entries(cfg.adCode)) if (!v) missing.push(`adCode.${k}`);
@@ -73,18 +74,35 @@ const slot = name => {
 const nav = [...Object.entries(topics).map(([k, t]) => [`${k}.html`, t.name]), ['running-cost-calculator.html', 'Calculator']];
 const mark = (id = 'm') => `<svg viewBox="0 0 64 64" aria-hidden="true">${fs.readFileSync(path.join(root, 'src/brand/mark-inline.txt'), 'utf8').replace('id="h"', `id="${id}"`).replace('url(#h)', `url(#${id})`)}</svg>`;
 
+// Google's current Tag Manager snippet (support.google.com/tagmanager/answer/14847097). The consent defaults have to run before it.
+// Storage stays off in the EEA, UK and Switzerland until a consent message says otherwise.
+const CONSENT_REGIONS = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
+const consent = (state, extra) => `gtag('consent','default',${JSON.stringify({ ad_storage: state, ad_user_data: state, ad_personalization: state, analytics_storage: state, ...extra })});`;
+const tagManager = cfg.tagManagerId ? `<script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}${consent('granted')}${consent('denied', { region: CONSENT_REGIONS, wait_for_update: 500 })}</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=${esc(cfg.tagManagerId)}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+` : '';
+
 function page({ file, title, desc, body, type = 'website', og = 'og/home.jpg', ld = [], cls = '' }) {
-  const full = file === 'index.html' ? `${cfg.name}: ${title}` : `${title} | ${cfg.name}`;
-  const url = base ? `${base}/${file === 'index.html' ? '' : file}` : '';
-  const html = `<!DOCTYPE html>
+  // Search results cut titles at about 60 characters, so long ones go without the site name.
+  const branded = `${title} | ${cfg.name}`;
+  const full = file === 'index.html' ? `${cfg.name}: ${title}` : branded.length > 60 ? title : branded;
+  const missingPage = file === '404.html';
+  const url = base && !missingPage ? `${base}/${file === 'index.html' ? '' : file}` : '';
+  let html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(full)}</title>
+${tagManager}<title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${missingPage ? 'noindex' : 'max-image-preview:large'}">
 ${url ? `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">\n<meta property="og:image" content="${esc(base)}/${og}">` : ''}
-<meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:site_name" content="${esc(cfg.name)}">
+<meta property="og:type" content="${type}"><meta property="og:title" content="${esc(file === 'index.html' ? full : title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:site_name" content="${esc(cfg.name)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="img/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="theme-color" content="#12493f">
 <link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -95,16 +113,18 @@ ${ld.map(o => `<script type="application/ld+json">${JSON.stringify({ '@context':
 </head>
 <body class="${cls}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="logo" href="index.html">${mark()}${esc(cfg.name)}</a>
+<header class="top"><a class="logo" href="./">${mark()}${esc(cfg.name)}</a>
 <button id="menu" aria-expanded="false" aria-controls="nav">${icons.menu}<span>Menu</span></button>
 <nav id="nav" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
 <main id="main">${body}</main>
-<footer><div><a class="logo" href="index.html">${mark('m2')}${esc(cfg.name)}</a><p>Heating, cooling and electric bills for people who rent. General information, not professional advice.</p><p>Also from us: <a href="${esc(cfg.sisterSite.url)}">${esc(cfg.sisterSite.name)}</a>, free tools for getting a rental deposit back.</p></div>
+<footer><div><a class="logo" href="./">${mark('m2')}${esc(cfg.name)}</a><p>Heating, cooling and electric bills for people who rent. General information, not professional advice.</p><p>Also from us: <a href="${esc(cfg.sisterSite.url)}">${esc(cfg.sisterSite.name)}</a>, free tools for getting a rental deposit back.</p></div>
 <nav aria-label="Topics"><b>Topics</b>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
 <nav aria-label="About this site"><b>This site</b><a href="all-guides.html">All guides</a>${policies(cfg).map(p => `<a href="${p.slug}.html">${p.short}</a>`).join('')}</nav></footer>
 <script src="app.js" defer></script>
 </body>
 </html>`;
+  // The 404 page is shown at any address, including nested ones, so its links start from the root.
+  if (missingPage) html = html.replace(/ (href|src)="(?!https?:|mailto:|#|\/)(?:\.\/)?/g, ' $1="/');
   fs.writeFileSync(path.join(root, 'dist', file), html);
 }
 
@@ -151,11 +171,11 @@ for (const f of ['mark.svg', 'logo.svg', 'logo.png', 'apple-touch-icon.png', 'ic
 fs.copyFileSync(path.join(root, 'src/brand/favicon.ico'), path.join(root, 'dist/favicon.ico'));
 fs.writeFileSync(path.join(root, 'dist/site.webmanifest'), JSON.stringify({ name: cfg.name, short_name: cfg.name, icons: [192, 512].map(n => ({ src: `img/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })), theme_color: '#12493f', background_color: '#ffffff', display: 'browser' }));
 
-const org = { '@type': 'Organization', name: cfg.name, ...(base && { url: base, logo: `${base}/img/logo.png` }) };
+const org = { '@type': 'Organization', name: cfg.name, ...(cfg.supportEmail && { email: cfg.supportEmail }), ...(base && { '@id': `${base}/#organization`, url: `${base}/`, logo: `${base}/img/logo.png` }) };
 page({
   file: 'index.html', title: 'heating, cooling and electric bills for renters', cls: 'home',
   desc: 'Practical guides and a running cost calculator for renters: heat pumps, space heaters, air conditioners, drafts and lower electric bills.',
-  ld: [{ '@type': 'WebSite', name: cfg.name, ...(base && { url: base }) }, org],
+  ld: [{ '@type': 'WebSite', name: cfg.name, ...(base && { url: `${base}/` }) }, org],
   body: `<section class="hero">${photo('hero', { big: true, lazy: false, sizes: '100vw' })}<div class="glass"><h1>Stay warm in a rental without dreading the bill</h1><p>${articles.length} guides to heat pumps, heaters, cooling and electric bills, with real running costs and fixes that won’t cost you the deposit.</p><p class="actions"><a class="btn solid" href="all-guides.html">Browse the guides${icons.arrow}</a><a class="btn" href="running-cost-calculator.html">Work out a running cost</a></p></div></section>
 <section class="band"><h2>What do you need help with?</h2><div class="topics">${Object.entries(topics).map(([k, t]) => `<a class="topic" href="${k}.html">${photo(`topic-${k}`, { sizes: '(max-width:700px) 100vw, 600px' })}<span class="glass"><span class="badge">${icons[k]}</span><h3>${t.name}</h3><p>${t.blurb}</p>${go(`${articles.filter(a => a.topic === k).length} guides`)}</span></a>`).join('')}</div></section>
 <section class="band tinted"><h2>Start with these</h2><div class="cards">${popular.map(s => card(find(s))).join('')}</div><p class="more"><a class="btn solid" href="all-guides.html">See all ${articles.length} guides${icons.arrow}</a></p></section>
@@ -195,19 +215,19 @@ for (const a of articles) {
   const pic = `photos/${a.slug}.jpg`;
   page({ file: `${a.slug}.html`, title: a.title, desc: a.desc, type: 'article', og: pic, cls: 'article',
     ld: [{ '@type': 'Article', headline: a.title, description: a.desc, datePublished: DATE, dateModified: DATE, wordCount: total, author: org, publisher: org, ...(base && { image: `${base}/${pic}`, mainEntityOfPage: `${base}/${a.slug}.html` }) },
-      ...(base ? [{ '@type': 'BreadcrumbList', itemListElement: [[topics[a.topic].name, `${a.topic}.html`], [a.title, `${a.slug}.html`]].map(([name, f], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${base}/${f}` })) }] : [])],
+      ...(base ? [{ '@type': 'BreadcrumbList', itemListElement: [['Home', ''], [topics[a.topic].name, `${a.topic}.html`], [a.title, `${a.slug}.html`]].map(([name, f], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${base}/${f}` })) }] : [])],
     body: `<article><header class="head"><div><a class="tag" href="${a.topic}.html">${icons[guideIcons[a.slug]]}${topics[a.topic].name}</a><h1>${keep(a.title)}</h1><p class="by">${esc(cfg.name)}. ${Math.max(2, Math.round(total / 230))} minute read. Updated <time datetime="${DATE}">${DATE_WORDS}</time>.<br>General information, not professional advice. <a href="disclaimer.html">Read the disclaimer</a></p></div><figure>${photo(a.slug, { big: true, lazy: false, sizes: '(max-width:900px) 100vw, 50vw' })}</figure></header>
 <div class="cols"><div class="prose"><div class="answer"><b>Short answer</b><p>${a.answer}</p></div>${intro}${flow}${caution}${a.body.includes(cfg.sisterSite.url) ? promo('h2', a.slug === 'move-in-energy-checklist' ? undefined : 'move-in-energy-checklist') : ''}<section class="sources"><h2>Sources</h2><ul>${a.sources.map(([t, u]) => `<li><a href="${u}">${t}</a></li>`).join('')}</ul><p>Drafted with AI assistance from these sources. <a href="editorial-policy.html">How we work</a></p></section>${slot('end-of-article')}</div>
 <aside class="side"><nav aria-label="On this page"><b>On this page</b>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>${a.calc ? '' : `<a class="try" href="running-cost-calculator.html">${icons.calculator}<b>Running cost calculator</b><span>Any appliance, any state</span>${go('Try it')}</a>`}${slot('sidebar')}</aside></div></article>
 <section class="band related"><h2>Read next</h2><div class="cards">${related.map(card).join('')}</div></section>` });
 }
 
-for (const p of policies(cfg)) page({ file: `${p.slug}.html`, title: p.title, desc: p.desc, body: `<section class="band prose plain"><h1>${p.title}</h1>${p.body}<p class="small">Last updated ${DATE_WORDS}</p></section>` });
-page({ file: '404.html', title: 'Page not found', desc: 'This page does not exist.', body: `<section class="band prose plain"><h1>That page isn’t here</h1><p>The link may be old. Try the <a href="running-cost-calculator.html">running cost calculator</a> or go back to the <a href="index.html">home page</a>.</p></section>` });
+for (const p of policies(cfg)) page({ file: `${p.slug}.html`, title: p.title, desc: p.desc, body: `<section class="band prose plain"><h1>${p.title}</h1>${p.body}<p class="small">Last updated ${SITE_DATE_WORDS}</p></section>` });
+page({ file: '404.html', title: 'Page not found', desc: 'This page does not exist.', body: `<section class="band prose plain"><h1>That page isn’t here</h1><p>The link may be old. Try the <a href="running-cost-calculator.html">running cost calculator</a> or go back to the <a href="./">home page</a>.</p></section>` });
 
 const built = fs.readdirSync(path.join(root, 'dist')).filter(f => f.endsWith('.html') && f !== '404.html');
 fs.writeFileSync(path.join(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
-if (base) fs.writeFileSync(path.join(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${built.map(f => `<url><loc>${esc(base)}/${f === 'index.html' ? '' : f}</loc><lastmod>${DATE}</lastmod></url>`).join('')}</urlset>`);
+if (base) fs.writeFileSync(path.join(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${built.map(f => `<url><loc>${esc(base)}/${f === 'index.html' ? '' : f}</loc><lastmod>${articles.some(a => `${a.slug}.html` === f) ? DATE : SITE_DATE}</lastmod></url>`).join('')}</urlset>`);
 // ads.txt: the AdSense line, plus src/ads.txt if another network gave you lines to add.
 const partnerAds = path.join(root, 'src/ads.txt');
 const adsTxt = [cfg.adsenseClient && `google.com, ${cfg.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0`, fs.existsSync(partnerAds) && fs.readFileSync(partnerAds, 'utf8').trim()].filter(Boolean);
